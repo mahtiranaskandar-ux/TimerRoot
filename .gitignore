@@ -10,6 +10,10 @@ local.properties
 # the exploit binary is fetched, not committed
 app/src/main/assets/timer
 
+# python bytecode
+__pycache__/
+*.pyc
+
 # ide
 .idea/
 *.iml
@@ -22,6 +26,6 @@ tegu-cp3a.261005.005-factory-6166e73e.zip
 sam_a1560/
 
 # Agents. For the ease of porting to devices.
-SKILL.md
 timerroot-port
 AGENTS.md
+

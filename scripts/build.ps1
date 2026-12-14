@@ -1,15 +1,15 @@
-# Builds and signs TimerRoot with only the Android SDK (no Gradle, no Maven).
+# Builds and signs Chillet's Laboratory with only the Android SDK (no Gradle, no Maven).
 #
 #   git clone https://github.com/RikkaApps/Shizuku-API
 #   scripts/build.ps1 -Sdk "$env:LOCALAPPDATA\Android\Sdk" -ShizukuApi ..\Shizuku-API
 #
-# Produces build/TimerRoot.apk.
+# Produces build/ChilletsLab.apk.
 param(
     [string]$Sdk = "$env:LOCALAPPDATA\Android\Sdk",
     [string]$ShizukuApi = "",
     [string]$Out = "",
-    [int]$VersionCode = 40,
-    [string]$VersionName = "0.40"
+    [int]$VersionCode = 41,
+    [string]$VersionName = "0.41"
 )
 
 $ErrorActionPreference = 'Stop'
@@ -45,10 +45,13 @@ New-Item -ItemType Directory -Force -Path $src, $gen, $classes, $dex | Out-Null
 
 # Assets: the prebuilt exploit plus the per-kernel confs from the repo root,
 # packaged as assets/conf/** (the layout UserService.install() expects).
+# conf/unsupported/ is dropped again: those profiles are blocked by the factory
+# kernel config and must not reach the app.
 $assets = Join-Path $work 'assets'
 New-Item -ItemType Directory -Force -Path $assets | Out-Null
 Copy-Item (Join-Path $root 'app/src/main/assets/*') $assets -Recurse -Force
 Copy-Item (Join-Path $root 'conf') (Join-Path $assets 'conf') -Recurse -Force
+Remove-Item (Join-Path (Join-Path $assets 'conf') 'unsupported') -Recurse -Force -ErrorAction SilentlyContinue
 
 # Shizuku API + provider sources
 Copy-Item (Join-Path $ShizukuApi 'api/src/main/java/*') $src -Recurse -Force
@@ -134,7 +137,7 @@ if (-not (Test-Path $keystore)) {
         -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 `
         -dname "CN=Android Debug,O=Android,C=US"
 }
-$apk = Join-Path $Out 'TimerRoot.apk'
+$apk = Join-Path $Out 'ChilletsLab.apk'
 & $apksigner sign --ks $keystore --ks-pass pass:android --key-pass pass:android --out $apk $aligned
 if ($LASTEXITCODE -ne 0) { throw "apksigner failed" }
 Write-Host "built $apk"
